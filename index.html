@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ARYIX PRO · Advanced AI Image Studio</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 30% 30%, #0a0f2f, #030514);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    /* Animated background */
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.3; }
+      100% { transform: translate(100px, -50px) scale(1.2); opacity: 0.5; }
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0, 102, 255, 0.2) 0%, transparent 70%);
+      top: -200px;
+      right: -100px;
+      border-radius: 50%;
+      filter: blur(100px);
+      animation: float 20s infinite alternate;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(255, 105, 180, 0.15) 0%, transparent 70%);
+      bottom: -150px;
+      left: -50px;
+      border-radius: 50%;
+      filter: blur(120px);
+      animation: float 18s infinite alternate-reverse;
+      z-index: 0;
+    }
+
+    /* Main Glass Card */
+    .glass-card {
+      width: 100%;
+      max-width: 1100px;
+      background: rgba(10, 15, 30, 0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 60px;
+      padding: 2.5rem;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 102, 255, 0.3) inset, 0 0 50px rgba(0, 102, 255, 0.3);
+      border: 1px solid rgba(0, 200, 255, 0.2);
+      position: relative;
+      z-index: 20;
+    }
+
+    h1 {
+      font-size: 4rem;
+      font-weight: 700;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #0066ff, #00ffff, #ff69b4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-align: center;
+      margin-bottom: 0.2rem;
+      filter: drop-shadow(0 0 30px rgba(0,102,255,0.5));
+    }
+
+    .sub {
+      text-align: center;
+      color: #8899cc;
+      font-size: 1rem;
+      border-bottom: 1px solid rgba(0, 102, 255, 0.3);
+      padding-bottom: 1.2rem;
+      margin-bottom: 2rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding: 1rem 1.5rem;
+      background: rgba(0, 102, 255, 0.1);
+      border-radius: 60px;
+      border: 1px solid rgba(0, 200, 255, 0.2);
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #00ff88;
+      box-shadow: 0 0 20px #00ff88;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .status-text {
+      color: white;
+      font-size: 0.95rem;
+      flex: 1;
+    }
+
+    .api-badge {
+      background: rgba(0, 255, 136, 0.2);
+      color: #00ff88;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .arya-tag {
+      font-size: 0.7rem;
+      color: #6677aa;
+      letter-spacing: 1px;
+    }
+
+    /* Ratio Selector - 6 Options */
+    .ratio-panel {
+      margin-bottom: 2rem;
+    }
+
+    .ratio-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: #0066ff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    .ratio-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.8rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.8rem;
+      border-radius: 60px;
+      border: 1px solid rgba(0, 102, 255, 0.2);
+    }
+
+    .ratio-option {
+      padding: 1rem 0.5rem;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      color: #8899cc;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: center;
+    }
+
+    .ratio-option:hover {
+      background: rgba(0, 102, 255, 0.2);
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .ratio-option.selected {
+      background: linear-gradient(135deg, #0066ff, #00ffff);
+      color: white;
+      box-shadow: 0 0 30px #0066ff;
+    }
+
+    /* Style Selector - 4 Options */
+    .style-panel {
+      margin-bottom: 2rem;
+    }
+
+    .style-label {
+      color: #0066ff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    .style-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .style-btn {
+      padding: 1rem;
+      border-radius: 40px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 200, 255, 0.2);
+      color: #8899cc;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .style-btn:hover {
+      background: rgba(0, 102, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .style-btn.selected {
+      background: linear-gradient(135deg, #0066ff, #00ffff);
+      color: white;
+      border: none;
+      box-shadow: 0 0 30px #0066ff;
+    }
+
+    /* Input Field */
+    .input-group {
+      margin-bottom: 2rem;
+    }
+
+    .prompt-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(0, 102, 255, 0.3);
+      border-radius: 60px;
+      padding: 1.3rem 2rem;
+      font-size: 1.1rem;
+      color: white;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .prompt-input:focus {
+      border-color: #0066ff;
+      box-shadow: 0 0 0 4px rgba(0, 102, 255, 0.2), 0 0 40px rgba(0, 102, 255, 0.3);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .prompt-input::placeholder {
+      color: #6677aa;
+    }
+
+    /* Generate Button */
+    .gen-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0066ff, #00ffff, #ff69b4);
+      background-size: 200% 200%;
+      border: none;
+      border-radius: 60px;
+      padding: 1.5rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: gradient 5s ease infinite;
+    }
+
+    @keyframes gradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .gen-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 0 60px #0066ff;
+    }
+
+    .gen-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      margin: 1rem 0 2rem;
+      height: 6px;
+      background: rgba(0, 102, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0066ff, #00ffff);
+      transition: width 0.3s;
+      box-shadow: 0 0 20px #0066ff;
+    }
+
+    /* Image Container */
+    .image-wrapper {
+      border-radius: 40px;
+      overflow: hidden;
+      border: 2px solid rgba(0, 102, 255, 0.4);
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 0 50px rgba(0, 102, 255, 0.3);
+      margin-bottom: 1.5rem;
+      min-height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .generated-img {
+      width: 100%;
+      height: auto;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.6s;
+    }
+
+    .generated-img.show {
+      display: block;
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #6677aa;
+    }
+
+    /* Loader */
+    .loader-container {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .loader-container.active {
+      display: block;
+    }
+
+    .loader {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(0, 102, 255, 0.3);
+      border-top: 4px solid #0066ff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .filename-input {
+      flex: 2;
+      min-width: 250px;
+      padding: 1rem 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+      border-radius: 40px;
+      color: white;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 1rem 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(0, 102, 255, 0.3);
+      border-radius: 40px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .action-btn:hover {
+      background: rgba(0, 102, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .action-btn.liked {
+      background: #ff69b4;
+      border-color: #ff69b4;
+    }
+
+    /* History Section */
+    .history-section {
+      margin-top: 2rem;
+      border-top: 1px solid rgba(0, 102, 255, 0.2);
+      padding-top: 2rem;
+    }
+
+    .history-title {
+      color: #0066ff;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      gap: 1rem;
+    }
+
+    .history-item {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.3s;
+    }
+
+    .history-item:hover {
+      border-color: #0066ff;
+      transform: scale(1.05);
+      box-shadow: 0 0 30px #0066ff;
+    }
+
+    .history-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 2rem;
+      text-align: center;
+      color: #445577;
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: linear-gradient(135deg, #0066ff, #00ffff);
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 60px;
+      box-shadow: 0 0 40px #0066ff;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .glass-card { padding: 1.5rem; }
+      h1 { font-size: 2.5rem; }
+      .ratio-grid { grid-template-columns: repeat(3, 1fr); }
+      .style-group { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="glass-card">
+    <h1>ARYIX PRO</h1>
+    <div class="sub">ADVANCED AI IMAGE STUDIO</div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <span class="status-text">ARYIX AI Engine · Online</span>
+      <span class="api-badge" id="apiStatus">API Ready</span>
+      <span class="arya-tag">arya-tech-info</span>
+    </div>
+
+    <!-- Ratio Selector (6 Options) -->
+    <div class="ratio-panel">
+      <div class="ratio-label">
+        <span>📐 ASPECT RATIO</span>
+        <span style="font-size: 0.7rem; color: #6677aa;">(6 options)</span>
+      </div>
+      <div class="ratio-grid" id="ratioGroup">
+        <button class="ratio-option selected" data-ratio="1:1">1:1 □</button>
+        <button class="ratio-option" data-ratio="16:9">16:9 ▬</button>
+        <button class="ratio-option" data-ratio="9:16">9:16 ▮</button>
+        <button class="ratio-option" data-ratio="2:3">2:3 ▯</button>
+        <button class="ratio-option" data-ratio="3:2">3:2 ▭</button>
+        <button class="ratio-option" data-ratio="4:5">4:5 ▱</button>
+      </div>
+    </div>
+
+    <!-- Style Selector (4 Options) -->
+    <div class="style-panel">
+      <div class="style-label">🎨 STYLE PRESET</div>
+      <div class="style-group" id="styleGroup">
+        <button class="style-btn selected" data-style="photorealistic">Photorealistic</button>
+        <button class="style-btn" data-style="cinematic">Cinematic</button>
+        <button class="style-btn" data-style="anime">Anime</button>
+        <button class="style-btn" data-style="artistic">Artistic</button>
+      </div>
+    </div>
+
+    <!-- Prompt Input -->
+    <div class="input-group">
+      <input type="text" id="prompt" class="prompt-input" 
+             placeholder="Describe your vision in detail..." 
+             value="floating architecture with neon lights, ethereal, majestic">
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container" id="progressContainer">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Generate Button -->
+    <button class="gen-btn" id="generateBtn">
+      <span>✨</span> GENERATE WITH ARYIX <span>✨</span>
+    </button>
+
+    <!-- Image Display -->
+    <div class="image-wrapper" id="imageContainer">
+      <div class="empty-state" id="placeholder">
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#0066ff" stroke-width="1">
+          <rect x="2" y="2" width="20" height="20" rx="4" stroke-dasharray="2 4"/>
+          <circle cx="8.5" cy="8.5" r="1.5" fill="#0066ff"/>
+          <path d="M21 15L16 10L5 21" stroke="#0066ff"/>
+        </svg>
+        <p>Your ARYIX masterpiece will appear here</p>
+      </div>
+      <div class="loader-container" id="loader">
+        <div class="loader"></div>
+        <p style="color: #0066ff;">ARYIX AI is creating...</p>
+      </div>
+      <img id="outputImg" class="generated-img" alt="ARYIX Generation">
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="actions" id="actions" style="display: none;">
+      <input type="text" id="filename" class="filename-input" value="aryix-masterpiece">
+      <button class="action-btn" id="downloadBtn">⬇️ Download</button>
+      <button class="action-btn" id="likeBtn">❤️ <span id="likeCount">0</span></button>
+      <button class="action-btn" id="shareBtn">📤 Share</button>
+    </div>
+
+    <!-- History Section -->
+    <div class="history-section" id="historySection" style="display: none;">
+      <div class="history-title">📚 RECENT GENERATIONS</div>
+      <div class="history-grid" id="historyGrid"></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      ARYIX PRO v2.0 · ADVANCED AI IMAGE GENERATOR · arya-tech-info
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">ARYIX PRO Ready</div>
+
+  <script>
+    // DOM Elements
+    const promptInput = document.getElementById('prompt');
+    const generateBtn = document.getElementById('generateBtn');
+    const outputImg = document.getElementById('outputImg');
+    const placeholder = document.getElementById('placeholder');
+    const loader = document.getElementById('loader');
+    const ratioOptions = document.querySelectorAll('.ratio-option');
+    const styleOptions = document.querySelectorAll('.style-btn');
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+    const toast = document.getElementById('toast');
+    const actions = document.getElementById('actions');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const likeBtn = document.getElementById('likeBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const likeCount = document.getElementById('likeCount');
+    const filename = document.getElementById('filename');
+    const historySection = document.getElementById('historySection');
+    const historyGrid = document.getElementById('historyGrid');
+    const apiStatus = document.getElementById('apiStatus');
+
+    // State
+    let selectedRatio = '1:1';
+    let selectedStyle = 'photorealistic';
+    let isGenerating = false;
+    let currentImage = null;
+    let likeCounter = 0;
+    let isLiked = false;
+    let history = [];
+
+    // Check API status
+    async function checkAPI() {
+      try {
+        const response = await fetch('/health');
+        if (response.ok) {
+          apiStatus.textContent = '● API Ready';
+          apiStatus.style.background = 'rgba(0,255,136,0.2)';
+          apiStatus.style.color = '#00ff88';
+        }
+      } catch (e) {
+        apiStatus.textContent = '● Local Mode';
+        apiStatus.style.background = 'rgba(255,170,0,0.2)';
+        apiStatus.style.color = '#ffaa00';
+      }
+    }
+    checkAPI();
+
+    // Ratio selector
+    ratioOptions.forEach(btn => {
+      btn.addEventListener('click', () => {
+        ratioOptions.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedRatio = btn.dataset.ratio;
+        showToast(`Ratio: ${selectedRatio}`);
+      });
+    });
+
+    // Style selector
+    styleOptions.forEach(btn => {
+      btn.addEventListener('click', () => {
+        styleOptions.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedStyle = btn.dataset.style;
+      });
+    });
+
+    // Toast function
+    function showToast(message, duration = 3000) {
+      toast.textContent = `ARYIX · ${message}`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), duration);
+    }
+
+    // Update progress
+    function updateProgress(percent) {
+      progressContainer.style.display = 'block';
+      progressBar.style.width = `${percent}%`;
+      if (percent >= 100) {
+        setTimeout(() => {
+          progressContainer.style.display = 'none';
+          progressBar.style.width = '0%';
+        }, 500);
+      }
+    }
+
+    // Display image
+    function displayImage(base64Data, id, prompt) {
+      currentImage = base64Data;
+      
+      placeholder.style.display = 'none';
+      loader.classList.remove('active');
+      outputImg.src = `data:image/png;base64,${base64Data}`;
+      outputImg.style.display = 'block';
+      setTimeout(() => outputImg.classList.add('show'), 50);
+      
+      actions.style.display = 'flex';
+      
+      // Reset like
+      isLiked = false;
+      likeBtn.classList.remove('liked');
+      likeCounter = Math.floor(Math.random() * 50) + 20;
+      likeCount.textContent = likeCounter;
+      
+      // Set filename
+      filename.value = prompt.substring(0, 20).replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+      
+      // Add to history
+      addToHistory(base64Data, id, prompt);
+      
+      showToast('✨ Masterpiece created!');
+    }
+
+    // Add to history
+    function addToHistory(imageData, id, prompt) {
+      history.unshift({ id, image: imageData, prompt });
+      if (history.length > 8) history.pop();
+      updateHistoryGrid();
+    }
+
+    // Update history grid
+    function updateHistoryGrid() {
+      if (history.length > 0) {
+        historySection.style.display = 'block';
+        historyGrid.innerHTML = '';
+        history.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'history-item';
+          div.innerHTML = `<img src="data:image/png;base64,${item.image}" alt="history">`;
+          div.addEventListener('click', () => {
+            displayImage(item.image, item.id, item.prompt);
+          });
+          historyGrid.appendChild(div);
+        });
+      }
+    }
+
+    // Generate image
+    async function generateImage() {
+      const prompt = promptInput.value.trim();
+      if (!prompt) {
+        showToast('Please enter a prompt');
+        return;
+      }
+
+      if (isGenerating) return;
+
+      isGenerating = true;
+      generateBtn.disabled = true;
+      generateBtn.innerHTML = '<span>🌀</span> ARYIX IS CREATING... <span>🌀</span>';
+      
+      // Hide previous image
+      outputImg.classList.remove('show');
+      outputImg.style.display = 'none';
+      placeholder.style.display = 'none';
+      loader.classList.add('active');
+      actions.style.display = 'none';
+      
+      // Start progress
+      let progress = 0;
+      const progressInterval = setInterval(() => {
+        progress += 2;
+        if (progress <= 90) updateProgress(progress);
+      }, 100);
+
+      try {
+        const response = await fetch('/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: prompt,
+            ratio: selectedRatio,
+            style: selectedStyle
+          })
+        });
+
+        clearInterval(progressInterval);
+        
+        if (!response.ok) throw new Error('Generation failed');
+
+        const data = await response.json();
+        updateProgress(100);
+        
+        if (data.image) {
+          displayImage(data.image, data.id, prompt);
+        } else {
+          throw new Error('No image data');
+        }
+
+      } catch (error) {
+        clearInterval(progressInterval);
+        progressContainer.style.display = 'none';
+        loader.classList.remove('active');
+        placeholder.style.display = 'block';
+        showToast('Error: ' + error.message);
+      } finally {
+        isGenerating = false;
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<span>✨</span> GENERATE WITH ARYIX <span>✨</span>';
+      }
+    }
+
+    // Download image
+    async function downloadImage() {
+      if (!currentImage) return;
+      const fileName = filename.value.trim() || 'aryix-masterpiece';
+      
+      try {
+        const response = await fetch('/download', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            image: currentImage, 
+            filename: `${fileName}.png` 
+          })
+        });
+        
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${fileName}.png`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        showToast(`✅ Downloaded as ${fileName}.png`);
+      } catch (error) {
+        showToast('❌ Download failed');
+      }
+    }
+
+    // Like toggle
+    function toggleLike() {
+      isLiked = !isLiked;
+      likeCounter += isLiked ? 1 : -1;
+      likeBtn.classList.toggle('liked');
+      likeCount.textContent = likeCounter;
+      showToast(isLiked ? '❤️ Liked!' : '💔 Unliked');
+    }
+
+    // Share
+    function shareImage() {
+      navigator.clipboard.writeText(window.location.href);
+      showToast('📋 Link copied to clipboard');
+    }
+
+    // Event listeners
+    generateBtn.addEventListener('click', generateImage);
+    downloadBtn.addEventListener('click', downloadImage);
+    likeBtn.addEventListener('click', toggleLike);
+    shareBtn.addEventListener('click', shareImage);
+    
+    promptInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        generateImage();
+      }
+    });
+
+    // Initial welcome
+    showToast('🚀 ARYIX PRO v2.0 Ready', 2000);
+  </script>
+</body>
+</html>
